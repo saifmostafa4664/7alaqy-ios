@@ -20,7 +20,6 @@ target 'App' do
 end
 
 post_install do |installer|
-  installer.pods_project.targets.each { |t| t.build_configurations.each { |c| c.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "15.0" } }
   assertDeploymentTarget(installer)
   # Pods must not use the app's manual signing settings
   installer.pods_project.targets.each do |t|
