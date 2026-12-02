@@ -52,7 +52,13 @@ workflows:
         script: |
           xcode-project build-ipa \
             --workspace "$CM_BUILD_DIR/$XCODE_WORKSPACE" \
-            --scheme "$XCODE_SCHEME"
+            --scheme "$XCODE_SCHEME" 2>&1 | tee /tmp/build_ipa.log
+          STATUS=${PIPESTATUS[0]}
+          if [ "$STATUS" != "0" ]; then
+            echo "=========== REAL ERRORS ==========="
+            grep -h -E "error:|BUILD FAILED|ARCHIVE FAILED|requires a provisioning|No profile|code sign" /tmp/build_ipa.log /tmp/xcodebuild_logs/*.log 2>/dev/null | sort -u | head -60
+            exit $STATUS
+          fi
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
