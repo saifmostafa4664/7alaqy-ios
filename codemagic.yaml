@@ -1,0 +1,43 @@
+# 7alaqy iOS -> TestFlight. Needs an App Store Connect API key saved in Codemagic
+# under Team integrations > Developer Portal, named: alaqy_asc  (see CODEMAGIC-STEPS.txt)
+workflows:
+  ios-testflight:
+    name: 7alaqy iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: alaqy_asc
+    environment:
+      xcode: latest        # must be Xcode 26 or newer for App Store Connect uploads
+      cocoapods: default
+      node: 20
+      vars:
+        BUNDLE_ID: "com.saifmo.alaqy"
+        XCODE_WORKSPACE: "ios/App/App.xcworkspace"
+        XCODE_SCHEME: "App"
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.saifmo.alaqy
+    scripts:
+      - name: Install npm packages
+        script: npm install
+      - name: Install pods
+        script: cd ios/App && pod install
+      - name: Set up code signing
+        script: xcode-project use-profiles
+      - name: Set build number (Codemagic counter, rises every build)
+        script: |
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $PROJECT_BUILD_NUMBER;/" ios/App/App.xcodeproj/project.pbxproj
+          grep -c "CURRENT_PROJECT_VERSION = $PROJECT_BUILD_NUMBER;" ios/App/App.xcodeproj/project.pbxproj
+      - name: Build ipa
+        script: |
+          xcode-project build-ipa \
+            --workspace "$CM_BUILD_DIR/$XCODE_WORKSPACE" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

@@ -1,0 +1,18 @@
+7alaqy iOS -> TestFlight with Codemagic (no Mac / Xcode update needed)
+
+What Saif does, in order:
+1. The Account Holder of "Design AlArabi" (Kanan) opens developer.apple.com (or App Store Connect) and accepts the updated agreement. Nothing works before this.
+2. Saif checks his role: App Store Connect > Users and Access. He needs Admin (or Account Holder) to create an API key and to create the app record. If he is not Admin, Kanan creates the key and the app record, or raises Saif's role.
+3. Create the app record: App Store Connect > Apps > + > New App. Platform iOS, name 7alaqy, language Arabic or English, Bundle ID com.saifmo.alaqy (if it is not in the list, add it at developer.apple.com > Certificates, IDs & Profiles > Identifiers > + > App IDs > App). SKU: alaqy-1. If com.saifmo.alaqy is taken, pick another id and tell the agent: it changes in 3 files.
+4. Create the API key: App Store Connect > Users and Access > Integrations > App Store Connect API > +. Name: codemagic. Access: App Manager. Download the .p8 (one time only). Note the Issuer ID and Key ID. Do NOT paste these in chat: send them through the vault link the agent gives you.
+5. Create a free Codemagic account (codemagic.io, personal account, sign in with GitHub/GitLab/Bitbucket/email). Free: 500 macOS minutes per month.
+6. Put the project on Codemagic: either a private git repo (GitHub etc.) with the contents of this folder, then add it as an app in Codemagic, or ask the agent about the zip option.
+7. In Codemagic: Teams > Integrations > Developer Portal > Connect. Key name: alaqy_asc (must match codemagic.yaml). Enter Issuer ID, Key ID, upload the .p8.
+8. Start the build: Start new build, branch main, workflow "7alaqy iOS TestFlight". It takes about 10 to 20 minutes.
+9. When it finishes, the build shows in App Store Connect > TestFlight after Apple processing (a few minutes to an hour). Add yourself under Internal Testing (Users and Access role needed), install the TestFlight app on the iPhone, open the invite.
+
+Notes:
+- Push notifications do not work in this iOS shell (needs APNs key + Firebase iOS code, not in the project). Use the Home Screen install for push.
+- Apple may reject a plain website wrapper at App Review (guideline 4.2). Internal TestFlight testing is the realistic first goal.
+- The workflow uses Xcode "latest" on Codemagic. Apple requires Xcode 26 or newer for uploads. Check that "latest" is 26+ when you build.
+- Not tested: this build has never run on Codemagic. The first run may need small fixes. Send the build log.
