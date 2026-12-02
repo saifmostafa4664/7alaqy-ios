@@ -18,6 +18,8 @@ workflows:
     scripts:
       - name: Install npm packages
         script: npm install
+      - name: Sync Capacitor iOS
+        script: npx cap sync ios
       - name: Install pods
         script: cd ios/App && pod install
       - name: Set up keychain
@@ -44,6 +46,8 @@ workflows:
         script: |
           sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $PROJECT_BUILD_NUMBER;/" ios/App/App.xcodeproj/project.pbxproj
           grep -c "CURRENT_PROJECT_VERSION = $PROJECT_BUILD_NUMBER;" ios/App/App.xcodeproj/project.pbxproj
+      - name: List schemes (debug)
+        script: xcodebuild -list -workspace "$CM_BUILD_DIR/$XCODE_WORKSPACE" || true
       - name: Build ipa
         script: |
           xcode-project build-ipa \
