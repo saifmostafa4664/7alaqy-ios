@@ -15,15 +15,30 @@ workflows:
         BUNDLE_ID: "com.saifmo.alaqy"
         XCODE_WORKSPACE: "ios/App/App.xcworkspace"
         XCODE_SCHEME: "App"
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.saifmo.alaqy
     scripts:
       - name: Install npm packages
         script: npm install
       - name: Install pods
         script: cd ios/App && pod install
-      - name: Set up code signing
+      - name: Set up keychain
+        script: keychain initialize
+      - name: Fetch or create signing files (certificate + App Store profile)
+        script: |
+          # Uses CERTIFICATE_PRIVATE_KEY if you set it in Codemagic, else makes a one-off key.
+          # A one-off key creates a NEW distribution certificate in Apple every build (Apple allows only a few).
+          if [ -z "$CERTIFICATE_PRIVATE_KEY" ]; then
+            ssh-keygen -t rsa -b 2048 -m PEM -f /tmp/ios_dist_key -q -N ""
+            CERT_KEY_ARG="@file:/tmp/ios_dist_key"
+          else
+            CERT_KEY_ARG="$CERTIFICATE_PRIVATE_KEY"
+          fi
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create \
+            --certificate-key "$CERT_KEY_ARG"
+      - name: Add certificate to keychain
+        script: keychain add-certificates
+      - name: Apply profile to Xcode project
         script: xcode-project use-profiles
       - name: Set build number (Codemagic counter, rises every build)
         script: |
