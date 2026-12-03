@@ -2,6 +2,24 @@
   "appId": "com.saifmo.alaqy",
   "appName": "7alaqy",
   "webDir": "www",
-  "server": { "url": "https://7alaqy.vercel.app", "cleartext": false, "allowNavigation": ["7alaqy.vercel.app", "*.tile.openstreetmap.org", "tile.openstreetmap.org"] },
-  "android": { "allowMixedContent": false }
+  "server": {
+    "url": "https://7alaqy.vercel.app",
+    "cleartext": false,
+    "allowNavigation": [
+      "7alaqy.vercel.app",
+      "*.tile.openstreetmap.org",
+      "tile.openstreetmap.org"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound"
+      ]
+    }
+  }
 }
