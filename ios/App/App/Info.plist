@@ -62,5 +62,11 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>7alaqy uses your location to show the barber where to come and to find barbers near you.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>7alaqy uses the camera so you can take your profile photo and photos of your work.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>7alaqy uses your photos so you can choose your profile photo and photos of your work.</string>
 </dict>
 </plist>
